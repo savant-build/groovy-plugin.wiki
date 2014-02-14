@@ -1,5 +1,14 @@
 The Groovy plugin allows you to build Groovy projects. This plugin includes methods for compiling, jarring, and cleaning a Groovy project.
 
+# Loading the Plugin
+
+Here is how you load this plugin:
+
+```groovy
+groovy = loadPlugin(id: "org.savantbuild.plugin:groovy:0.1.0")
+```
+
+
 # Layout
 
 The default layout for a Groovy project's is:

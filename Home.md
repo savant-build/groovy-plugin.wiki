@@ -1,6 +1,6 @@
 The Groovy plugin allows you to build Groovy projects. This plugin includes methods for compiling, jarring, and cleaning a Groovy project.
 
-**LATEST VERSION: 0.1.2**
+**LATEST VERSION: 0.2.0**
 
 
 # Loading the Plugin
@@ -8,9 +8,8 @@ The Groovy plugin allows you to build Groovy projects. This plugin includes meth
 Here is how you load this plugin:
 
 ```groovy
-groovy = loadPlugin(id: "org.savantbuild.plugin:groovy:0.1.2")
+groovy = loadPlugin(id: "org.savantbuild.plugin:groovy:0.2.0")
 ```
-
 
 # Layout
 
@@ -41,7 +40,14 @@ groovy.layout.mainSourceDirectory = Paths.get("source/main/groovy")
 groovy.layout.testSourceDirectory = Paths.get("source/test/groovy")
 ```
 
-This changes the location of the source files from **src/main/groovy** and **src/test/groovy** to **source/main/groovy** and **source/test/groovy**.
+This changes the location of the source files from **src/main/groovy** and **src/test/groovy** to **source/main/groovy** and **source/test/groovy**. You can also change these locations as well using the same method in the example above:
+
+* docDirectory
+* jarOutputDirectory
+* mainResourceDirectory
+* mainBuildDirectory
+* testResourceDirectory
+* testBuildDirectory
 
 
 # Settings
@@ -73,8 +79,79 @@ Here's an example of the **~/.savant/plugins/org.savantbuild.plugin.groovy.prope
 2.2=/Library/Groovy/Versions/2.2/Home
 ```
 
-This class has additional fields that allow you to configure the command-line arguments passed to the groovyc compiler, whether or not to use invokedynamic support, and the dependencies to include during compilation. You can refer to the JavaDoc for that class for more information.
+This class has additional fields that allow you to configure the command-line arguments passed to the groovyc compiler, whether or not to use invokedynamic support, and the dependencies to include during compilation. Here are the additional parameters:
 
+## Compiler Arguments
+
+You can specify additional parameters to the Groovy compiler using the **compilerArguments** field on the settings class. Here is an example:
+
+```groovy
+groovy.settings.compilerArguments = "-j"
+```
+
+This will enable joint compilation in the Groovy compiler.
+
+## Doc Arguments
+
+You can specify additional parameters to the Groovy doc generator using the **docArguments** field on the settings class. Here is an example:
+
+```groovy
+groovy.settings.docArguments = "-footer '<span>Copyright 2014 My Company</span>'"
+```
+
+## Invoke Dynamic
+
+The **indy** flag toggles whether or not your Groovy classes are compiled with invoke dynamic support or not. This is set to **false** by default. This flag can be set like this:
+
+```groovy
+groovy.settings.indy = true
+```
+
+## Compile Dependencies
+
+You can change the dependencies that are included in the classpath during compilation. This is an advanced setting and should be only used in very special cases. This setting controlled by the **mainDependencies** and **testDependencies** fields. This fields are a List of Maps. Each Map defines a dependency group to include and also whether or not transitive dependencies are included and what transitive dependency groups are also included. Here is an example:
+
+```groovy
+groovy.settings.mainDependencies = [
+    [group: "compile", transitive: false, fetchSource: false],
+    [group: "provided", transitive: false, fetchSource: false]
+  ]
+groovy.settings.testDependencies =  [
+    [group: "compile", transitive: false, fetchSource: false],
+    [group: "test-compile", transitive: false, fetchSource: false],
+    [group: "provided", transitive: false, fetchSource: false]
+  ]
+
+```
+
+This defines that the project's **compile** and **provided** dependency groups should be included when the main classes are compiled but transitive dependencies are not included. Likewise, this includes the **compile**, **test-compile** and **provided** dependency groups are included when the test classes are compiled, but transitive dependencies are not. This is the default setting and should be used in almost every project, but you can modify these setting if necessary. If you choose to change these definitions, the attributes you can specify for dependency definitions are:
+
+| name | description | type | required |
+| ---- | ----------- | ---- | -------- |
+| group | The dependency group to include | String | true |
+| transitive | Determines if transitive dependencies are included or not | boolean | true |
+| fetchSource | Determines if the source for the dependencies or downloaded or not | boolean | true |
+| transitiveGroups | The transitive dependency groups to fetch. This is only used if transitive is set to true | List\<String> | false |
+
+## JAR Manifest
+
+You can control the manifest attributes for the JAR file that the Groovy plugin builds for your project. This plugin ensures that these manifest attributes are always set:
+
+* Manifest-Version - this is set to **1.0**
+* Implementation-Version - this is set to the project version
+* Implementation-Vendor - this is set to the group and name of the project concatenated together with a dot separator
+* Specification-Version - this is set to the project version
+* Specification-Vendor - this is set to the group and name of the project concatenated together with a dot separator
+
+Here is an example of setting additional manifest attributes or overriding the defaults listed above:
+
+```groovy
+groovy.settings.jarManifest = [
+    "Implementation-Vendor": "My Company",
+    "Specification-Vendor": "My Company",
+    "Main-Class": "com.mycompany.Main"
+  ]
+```
 
 # Compiling
 

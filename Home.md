@@ -2,9 +2,7 @@
 
 The Groovy plugin allows you to build Groovy projects. This plugin includes methods for compiling, jarring, and cleaning a Groovy project.
 
-**LATEST VERSION: 0.4.4**
-
-**NOTE:** _The 0.4.4 version of this plugin is only compatible with Savant version 0.4.0 or higher. If you are running Savant version 0.2.x, use a 0.2.x version of this plugin. If you are running Savant version 0.3.x, use a 0.3.x version of this plugin.
+**LATEST VERSION: 1.0.0**
 
 
 ## Loading the Plugin
@@ -12,7 +10,7 @@ The Groovy plugin allows you to build Groovy projects. This plugin includes meth
 Here is how you load this plugin:
 
 ```groovy
-groovy = loadPlugin(id: "org.savantbuild.plugin:groovy:0.4.4")
+groovy = loadPlugin(id: "org.savantbuild.plugin:groovy:1.0.0")
 ```
 
 ## Layout
